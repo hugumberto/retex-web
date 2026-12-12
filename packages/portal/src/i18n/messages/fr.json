@@ -969,7 +969,16 @@
     "minTwenty": "Minimum 20",
     "maxWidth": "Maximum 210",
     "maxHeight": "Maximum 297",
-    "maxQrSize": "Maximum 200"
+    "maxQrSize": "Maximum 200",
+    "printerSetup": {
+      "title": "Configurer l'imprimante sur cet ordinateur",
+      "help": "Téléchargez et exécutez le script sur l'ordinateur qui imprime les étiquettes. Il ajoute à l'imprimante le format de papier « {paper} », pour que Chrome imprime une étiquette par page sans gaspiller le rouleau. Le pilote du fabricant doit être installé.",
+      "macButton": "Télécharger pour macOS",
+      "windowsButton": "Télécharger pour Windows",
+      "macSteps": "macOS : ouvrez le Terminal et exécutez",
+      "windowsSteps": "Windows : clic droit sur le fichier téléchargé > Exécuter avec PowerShell, puis acceptez la demande d'administrateur.",
+      "unsavedNote": "Les scripts utilisent les mesures enregistrées. Si vous les modifiez, enregistrez d'abord puis téléchargez à nouveau."
+    }
   },
   "dashboard": {
     "pageTitle": "Tableau de bord",

@@ -969,7 +969,16 @@
     "minTwenty": "Mínimo 20",
     "maxWidth": "Máximo 210",
     "maxHeight": "Máximo 297",
-    "maxQrSize": "Máximo 200"
+    "maxQrSize": "Máximo 200",
+    "printerSetup": {
+      "title": "Configurar la impresora en este ordenador",
+      "help": "Descarga y ejecuta el script en el ordenador que imprime las etiquetas. Añade a la impresora el tamaño de papel «{paper}», para que Chrome imprima una etiqueta por página sin gastar rollo. Necesita el driver del fabricante instalado.",
+      "macButton": "Descargar para macOS",
+      "windowsButton": "Descargar para Windows",
+      "macSteps": "macOS: abre el Terminal y ejecuta",
+      "windowsSteps": "Windows: clic derecho en el archivo descargado > Ejecutar con PowerShell, y acepta la solicitud de administrador.",
+      "unsavedNote": "Los scripts usan las medidas guardadas. Si las cambias, guarda primero y vuelve a descargar."
+    }
   },
   "dashboard": {
     "pageTitle": "Dashboard",
