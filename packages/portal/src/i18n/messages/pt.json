@@ -972,11 +972,12 @@
     "maxQrSize": "Máximo 200",
     "printerSetup": {
       "title": "Configurar a impressora neste computador",
-      "help": "Descarrega e corre o script no computador que imprime as etiquetas. Acrescenta à impressora o tamanho de papel «{paper}», para o Chrome imprimir uma etiqueta por página sem gastar rolo. Precisa do driver do fabricante instalado.",
+      "help": "Descarrega e corre o script no computador que imprime as etiquetas. Põe como predefinido o papel da impressora que serve para a etiqueta («{paper}» ou, se o driver não o aceitar, o do driver com a mesma altura), para o Chrome ou o Edge imprimirem uma etiqueta por página sem gastar rolo. Precisa do driver do fabricante instalado.",
       "macButton": "Descarregar para macOS",
       "windowsButton": "Descarregar para Windows",
       "macSteps": "macOS: abre o Terminal e corre",
       "windowsSteps": "Windows: botão direito no ficheiro descarregado > Executar com o PowerShell, e aceita o pedido de administrador.",
+      "printDialog": "Ao imprimir: Esquema Vertical, Margens Nenhuma e Escala Tamanho real (ou Predefinição), com o papel que o script indicar.",
       "unsavedNote": "Os scripts usam as medidas guardadas. Se as mudares, guarda primeiro e volta a descarregar."
     }
   },

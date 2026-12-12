@@ -271,6 +271,7 @@ export default function Parametros() {
                 </code>
               </li>
               <li>{t('printerSetup.windowsSteps')}</li>
+              <li>{t('printerSetup.printDialog')}</li>
               <li>{t('printerSetup.unsavedNote')}</li>
             </ul>
           </div>

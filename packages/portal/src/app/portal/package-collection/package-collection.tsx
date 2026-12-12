@@ -272,18 +272,23 @@ export default function PackageCollection() {
         <head>
           <title>${t('qrCodesTitle')}</title>
           <style>
-            /* O tamanho declarado é o que prende a página ao passo físico do
-               rolo. Com size:auto o controlador entregava a folha por omissão
-               (Letter/A4) e cada etiqueta consumia uma página inteira — o rolo
-               avançava várias etiquetas por cada uma impressa. */
-            @page { size: ${labelWidthMm}mm ${labelHeightMm}mm; margin: 0; }
+            /* Sem «size»: o papel e a orientação escolhem-se no diálogo de
+               impressão. Declarar 50mm 30mm (mais largo que alto) obrigava o
+               Chrome/Edge a imprimir em paisagem e escondia a orientação; com
+               drivers que já definem os papéis deitados (Munbyn ITPP130 no
+               Windows) a página rodava e cada etiqueta gastava duas. O papel
+               certo vem da impressora: o script de Parâmetros > Etiquetas põe-no
+               como predefinido. */
+            @page { margin: 0; }
             html, body { margin:0; padding:0; height:100%; font-family: Arial, sans-serif; color:#013364; }
-            /* A etiqueta é só o palco — uma página — e centra o conteúdo.
-               Rodar aqui dentro, e não na página, mantém uma etiqueta por
-               página seja qual for o ângulo. */
+            /* A etiqueta é o palco — com as medidas dela, no canto da página —
+               e centra o conteúdo. Medidas fixas, e não 100%/100vh, porque o
+               papel do driver pode ser maior que a etiqueta (no Windows, o mais
+               próximo de 50x30 é 57x30). Rodar aqui dentro, e não na página,
+               mantém uma etiqueta por página seja qual for o ângulo. */
             .label {
-              width: 100%;
-              height: 100vh;
+              width: ${labelWidthMm}mm;
+              height: ${labelHeightMm}mm;
               display: flex;
               align-items: center;
               justify-content: center;
