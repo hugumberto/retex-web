@@ -124,8 +124,9 @@ ok "Impressora \"$QUEUE\" pronta e definida como predefinida"
 echo
 echo "No portal, ao imprimir as etiquetas no Chrome:"
 echo "  • Destino: ITPP130B (etiquetas Retex)"
+echo "  • Esquema: Vertical"
 echo "  • Mais definições > Tamanho do papel: $SIZE_NAME"
-echo "  • Escala: Predefinição"
+echo "  • Margens: Nenhuma; Escala: Predefinição"
 echo
 printf 'Prime Enter para fechar.'
 read -r _
@@ -138,8 +139,11 @@ const WINDOWS_TEMPLATE = String.raw`# Configura a impressora de etiquetas para a
 # de administrador.
 #
 # O que faz:
-#   1. cria (ou atualiza) o formulário de papel "__NAME__" no Windows;
-#   2. põe esse tamanho como papel predefinido da impressora de etiquetas.
+#   1. cria (ou atualiza) o formulário de papel "__NAME__" no Windows, para os
+#      drivers que aceitam formulários;
+#   2. escolhe, entre os papéis que o driver anuncia, o que serve para a
+#      etiqueta (o mesmo tamanho ou, senão, a mesma altura e o mais estreito
+#      que seja pelo menos tão largo) e põe-no como papel predefinido.
 # Pode ser corrido as vezes que for preciso.
 
 $ErrorActionPreference = 'Stop'
@@ -265,10 +269,11 @@ try {
 }
 
 # 3. Papel predefinido da impressora -----------------------------------------
-# Usa o tamanho que o driver anuncia com estas medidas (o formulário acabado
-# de criar, se o driver aceitar formulários); senão pede um tamanho à medida.
+# Usa um papel que o driver anuncia (ver a escolha mais abaixo) e a
+# orientação vertical; sem papel que sirva, pede um tamanho à medida.
 
 $defaultSet = $false
+$script:PaperLabel = $null
 try {
   Add-Type -AssemblyName System.Printing
   $server = New-Object System.Printing.LocalPrintServer
@@ -279,18 +284,51 @@ try {
   $wantH = $HeightMm * $toDip
   $tolerance = 1.5 * $toDip  # 1,5 mm
 
-  $media = $queue.GetPrintCapabilities().PageMediaSizeCapability |
-    Where-Object { $_.Width -and $_.Height -and [math]::Abs($_.Width - $wantW) -le $tolerance -and [math]::Abs($_.Height - $wantH) -le $tolerance } |
+  $sizes = @($queue.GetPrintCapabilities().PageMediaSizeCapability | Where-Object { $_.Width -and $_.Height })
+
+  # O mesmo tamanho; senão a mesma altura (o passo do rolo, que é o que evita
+  # gastar etiquetas) e o mais estreito que ainda leve a etiqueta inteira. O
+  # portal desenha a etiqueta no canto da página, por isso sobrar largura não faz
+  # mal; sobrar altura faz.
+  $media = $sizes |
+    Where-Object { [math]::Abs($_.Width - $wantW) -le $tolerance -and [math]::Abs($_.Height - $wantH) -le $tolerance } |
     Select-Object -First 1
   if (-not $media) {
+    $media = $sizes |
+      Where-Object { [math]::Abs($_.Height - $wantH) -le $tolerance -and $_.Width -ge ($wantW - $tolerance) } |
+      Sort-Object Width |
+      Select-Object -First 1
+  }
+  if ($media) {
+    # O nome que o Edge mostra é o do driver; os papéis próprios do driver não
+    # têm nome no PrintTicket (Unknown), por isso procura-se pelas medidas.
+    $mediaWmm = $media.Width / $toDip
+    $mediaHmm = $media.Height / $toDip
+    $script:PaperLabel = ('{0:N1} x {1:N1} mm' -f $mediaWmm, $mediaHmm)
+    try {
+      Add-Type -AssemblyName System.Drawing
+      $settings = New-Object System.Drawing.Printing.PrinterSettings
+      $settings.PrinterName = $printer.Name
+      # PaperSize em centésimos de polegada.
+      $named = $settings.PaperSizes |
+        Where-Object { [math]::Abs($_.Width * 0.254 - $mediaWmm) -le 1.5 -and [math]::Abs($_.Height * 0.254 - $mediaHmm) -le 1.5 } |
+        Select-Object -First 1
+      if ($named) { $script:PaperLabel = $named.PaperName + ' (' + $script:PaperLabel + ')' }
+    } catch { }
+    Ok ('Papel do driver: ' + $script:PaperLabel)
+  } else {
     $media = New-Object System.Printing.PageMediaSize($wantW, $wantH)
-    Warn 'O driver não anuncia um papel com estas medidas; foi pedido um tamanho à medida.'
+    Warn ('O driver não anuncia nenhum papel com ' + $HeightMm + ' mm de altura; foi pedido um tamanho à medida.')
+    Warn ('Se gastar mais de uma etiqueta por impressão, cria nas Preferências de impressão um papel de ' + $WidthMm + ' x ' + $HeightMm + ' mm.')
   }
 
   foreach ($property in 'DefaultPrintTicket', 'UserPrintTicket') {
     $ticket = $queue.$property
     if ($ticket) {
       $ticket.PageMediaSize = $media
+      # Os papéis de etiqueta destes drivers já vêm deitados (mais largos que
+      # altos): em paisagem a página rodava e gastava duas etiquetas.
+      $ticket.PageOrientation = [System.Printing.PageOrientation]::Portrait
       $queue.$property = $ticket
     }
   }
@@ -308,13 +346,17 @@ if (-not $defaultSet) {
   Write-Host ('  > Preferências de impressão > tamanho do papel/etiqueta: ' + $WidthMm + ' x ' + $HeightMm + ' mm, margens a 0.')
   Write-Host ''
 }
-Write-Host 'No portal, ao imprimir as etiquetas no Chrome:'
-Write-Host ('  - Destino: ' + $printer.Name)
-Write-Host ('  - Mais definições > Tamanho do papel: ' + $FormName + ' (ou o tamanho de ' + $WidthMm + ' x ' + $HeightMm + ' mm do driver)')
-Write-Host '  - Escala: Predefinição'
+$paperHint = $script:PaperLabel
+if (-not $paperHint) { $paperHint = $FormName + ' (ou um de ' + $WidthMm + ' x ' + $HeightMm + ' mm do driver)' }
+Write-Host 'No portal, ao imprimir as etiquetas no Edge ou no Chrome:'
+Write-Host ('  - Impressora: ' + $printer.Name)
+Write-Host '  - Esquema: Vertical'
+Write-Host ('  - Mais definições > Tamanho do papel: ' + $paperHint)
+Write-Host '  - Margens: Nenhuma'
+Write-Host '  - Escala: Tamanho real (nunca "Ajustar à área imprimível")'
 Write-Host ''
-Write-Host 'Se o tamanho não aparecer na lista do Chrome, cria-o nas Preferências de impressão da impressora,'
-Write-Host 'com as mesmas medidas: há drivers de etiquetas que só mostram os tamanhos que eles próprios definem.'
+Write-Host ('Se o papel indicado não existir na lista, cria um de ' + $WidthMm + ' x ' + $HeightMm + ' mm nas Preferências')
+Write-Host 'de impressão da impressora: há drivers de etiquetas que só mostram os tamanhos que eles próprios definem.'
 Finish 0
 `;
 

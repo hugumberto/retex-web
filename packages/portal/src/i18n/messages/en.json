@@ -972,11 +972,12 @@
     "maxQrSize": "Maximum 200",
     "printerSetup": {
       "title": "Set up the printer on this computer",
-      "help": "Download and run the script on the computer that prints the labels. It adds the paper size \"{paper}\" to the printer, so Chrome prints one label per page without wasting roll. The manufacturer's driver must be installed.",
+      "help": "Download and run the script on the computer that prints the labels. It sets as default the printer paper that fits the label (\"{paper}\" or, if the driver does not accept it, the driver's paper with the same height), so Chrome or Edge print one label per page without wasting roll. The manufacturer's driver must be installed.",
       "macButton": "Download for macOS",
       "windowsButton": "Download for Windows",
       "macSteps": "macOS: open Terminal and run",
       "windowsSteps": "Windows: right-click the downloaded file > Run with PowerShell, and accept the administrator prompt.",
+      "printDialog": "When printing: Layout Portrait, Margins None and Scale Actual size (or Default), with the paper the script indicates.",
       "unsavedNote": "The scripts use the saved measurements. If you change them, save first and download again."
     }
   },

@@ -972,11 +972,12 @@
     "maxQrSize": "Maximum 200",
     "printerSetup": {
       "title": "Configurer l'imprimante sur cet ordinateur",
-      "help": "Téléchargez et exécutez le script sur l'ordinateur qui imprime les étiquettes. Il ajoute à l'imprimante le format de papier « {paper} », pour que Chrome imprime une étiquette par page sans gaspiller le rouleau. Le pilote du fabricant doit être installé.",
+      "help": "Téléchargez et exécutez le script sur l'ordinateur qui imprime les étiquettes. Il définit par défaut le papier de l'imprimante adapté à l'étiquette (« {paper} » ou, si le pilote ne l'accepte pas, le papier du pilote de même hauteur), pour que Chrome ou Edge impriment une étiquette par page sans gaspiller le rouleau. Le pilote du fabricant doit être installé.",
       "macButton": "Télécharger pour macOS",
       "windowsButton": "Télécharger pour Windows",
       "macSteps": "macOS : ouvrez le Terminal et exécutez",
       "windowsSteps": "Windows : clic droit sur le fichier téléchargé > Exécuter avec PowerShell, puis acceptez la demande d'administrateur.",
+      "printDialog": "À l'impression : Mise en page Portrait, Marges Aucune et Échelle Taille réelle (ou Par défaut), avec le papier indiqué par le script.",
       "unsavedNote": "Les scripts utilisent les mesures enregistrées. Si vous les modifiez, enregistrez d'abord puis téléchargez à nouveau."
     }
   },
