@@ -10,8 +10,14 @@ import { InputForm } from '@/components/form/input-form';
 import { SelectForm } from '@/components/form/select-form';
 import { Button } from '@/components/ui/button';
 import api from '@/lib/api';
+import {
+  downloadPrinterSetupScript,
+  PRINTER_SETUP_FILES,
+  printerPaperName,
+} from '@/lib/printer-setup';
 import { isSuccessStatus } from '@/lib/utils';
 import { useAppStore } from '@/store';
+import { DownloadIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -30,6 +36,15 @@ export default function Parametros() {
   const tCommon = useTranslations('common');
   const { setPageTitle, setBreadcrumbs } = useAppStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Medidas guardadas (não as que estão a ser editadas): é com estas que o
+  // portal imprime, logo é para estas que a impressora tem de ficar afinada.
+  const [savedLabelSize, setSavedLabelSize] = useState<{
+    widthMm: number;
+    heightMm: number;
+  }>({
+    widthMm: DEFAULT_LABEL_SIZE.labelWidthMm,
+    heightMm: DEFAULT_LABEL_SIZE.labelHeightMm,
+  });
 
   const {
     control,
@@ -55,6 +70,10 @@ export default function Parametros() {
         labelHeightMm: data.labelHeightMm,
         labelQrSizeMm: data.labelQrSizeMm,
         labelRotationDeg: data.labelRotationDeg,
+      });
+      setSavedLabelSize({
+        widthMm: data.labelWidthMm,
+        heightMm: data.labelHeightMm,
       });
     } catch (error) {
       console.error('Erro ao buscar parâmetros:', error);
@@ -85,6 +104,10 @@ export default function Parametros() {
         labelRotationDeg: Number(data.labelRotationDeg),
       });
       if (!isSuccessStatus(res.status)) throw new Error('Erro na requisição');
+      setSavedLabelSize({
+        widthMm: Number(data.labelWidthMm),
+        heightMm: Number(data.labelHeightMm),
+      });
       toast.success(t('saveSuccess'));
     } catch (error) {
       console.error('Erro ao salvar parâmetros:', error);
@@ -204,6 +227,52 @@ export default function Parametros() {
             <p className="mt-1 text-xs text-muted-foreground">
               {t('labelRotationHelp')}
             </p>
+          </div>
+
+          <div className="space-y-3 rounded-md border border-secondary/20 p-4">
+            <div>
+              <h3 className="text-sm font-semibold text-secondary">
+                {t('printerSetup.title')}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('printerSetup.help', {
+                  paper: printerPaperName(
+                    savedLabelSize.widthMm,
+                    savedLabelSize.heightMm
+                  ),
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(['mac', 'windows'] as const).map((os) => (
+                <Button
+                  key={os}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    downloadPrinterSetupScript(
+                      os,
+                      savedLabelSize.widthMm,
+                      savedLabelSize.heightMm
+                    )
+                  }
+                >
+                  <DownloadIcon />
+                  {t(`printerSetup.${os}Button`)}
+                </Button>
+              ))}
+            </div>
+            <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+              <li>
+                {t('printerSetup.macSteps')}{' '}
+                <code className="rounded bg-muted px-1 py-0.5">
+                  bash ~/Downloads/{PRINTER_SETUP_FILES.mac}
+                </code>
+              </li>
+              <li>{t('printerSetup.windowsSteps')}</li>
+              <li>{t('printerSetup.unsavedNote')}</li>
+            </ul>
           </div>
         </div>
 

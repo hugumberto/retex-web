@@ -969,7 +969,16 @@
     "minTwenty": "Minimum 20",
     "maxWidth": "Maximum 210",
     "maxHeight": "Maximum 297",
-    "maxQrSize": "Maximum 200"
+    "maxQrSize": "Maximum 200",
+    "printerSetup": {
+      "title": "Set up the printer on this computer",
+      "help": "Download and run the script on the computer that prints the labels. It adds the paper size \"{paper}\" to the printer, so Chrome prints one label per page without wasting roll. The manufacturer's driver must be installed.",
+      "macButton": "Download for macOS",
+      "windowsButton": "Download for Windows",
+      "macSteps": "macOS: open Terminal and run",
+      "windowsSteps": "Windows: right-click the downloaded file > Run with PowerShell, and accept the administrator prompt.",
+      "unsavedNote": "The scripts use the saved measurements. If you change them, save first and download again."
+    }
   },
   "dashboard": {
     "pageTitle": "Dashboard",
