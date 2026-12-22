@@ -29,3 +29,11 @@ export type StorageUnitFormData = {
   state: Status;
   weight: number;
 };
+
+/**
+ * O servidor só vincula peças a unidades ATIVAS (as inativas já saíram do
+ * armazém ou foram fundidas noutra do mesmo lote). Uma unidade sem estado
+ * conhecido conta como ativa: quem decide em último caso é o servidor.
+ */
+export const isActiveStorageUnit = (unit: Pick<StorageUnitDTO, 'status'>) =>
+  unit.status !== Status.INATIVO;

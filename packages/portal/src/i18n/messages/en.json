@@ -826,6 +826,7 @@
     "storageUnitNotFound": "Storage unit not found",
     "storageUnitAlreadyAdded": "This storage unit has already been added",
     "storageUnitMismatch": "This unit does not match the lot of any item in the list",
+    "storageUnitInactive": "This unit is inactive (it has left the warehouse or was merged into another). Use the active unit for this lot",
     "storageUnitAdded": "Storage unit added successfully",
     "storageUnitFetchError": "Error fetching the unit",
     "noStorageUnits": "No storage units added",
