@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Brand } from '@/app/types/brand';
 import { CollectionRequestDTO, CollectionRequestStatus } from '@/app/types/collection-request';
-import { StorageUnitDTO } from '@/app/types/storage-unit';
+import { StorageUnitDTO, isActiveStorageUnit } from '@/app/types/storage-unit';
 import { CollectionRequestBagDTO, TriageResponse } from '@/app/types/collection-request-bag';
 import {
   CATEGORY_PART,
@@ -567,6 +567,10 @@ export default function Triage() {
         toast.error(t('storageUnitAlreadyAdded'));
         return;
       }
+      if (!isActiveStorageUnit(data)) {
+        toast.error(t('storageUnitInactive'));
+        return;
+      }
       const storageKey = unitSlotKey(data);
       const hasMatchingItem = triageItems.some(
         (item) => itemSlotKey(item) === storageKey
@@ -639,7 +643,9 @@ export default function Triage() {
     // Cada lote das peças precisa de uma unidade compatível (mesmo gate do
     // servidor). Evita o round-trip: dá mensagem imediata em vez de erro 400.
     const storageUnitKeys = new Set(
-      storageUnits.filter((unit) => !!unit?.id).map(unitSlotKey)
+      storageUnits
+        .filter((unit) => !!unit?.id && isActiveStorageUnit(unit))
+        .map(unitSlotKey)
     );
     if (itemKeys.some((key) => !storageUnitKeys.has(key))) {
       toast.error(

@@ -826,6 +826,7 @@
     "storageUnitNotFound": "Unidade de armazenamento não encontrada",
     "storageUnitAlreadyAdded": "Esta unidade de armazenamento já foi adicionada",
     "storageUnitMismatch": "Esta unidade não corresponde ao lote de nenhuma peça da lista",
+    "storageUnitInactive": "Esta unidade está inativa (já saiu do armazém ou foi fundida noutra). Use a unidade ativa deste lote",
     "storageUnitAdded": "Unidade de armazenamento adicionada com sucesso",
     "storageUnitFetchError": "Erro ao obter a unidade",
     "noStorageUnits": "Nenhuma unidade de armazenamento adicionada",

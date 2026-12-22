@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Brand } from '@/app/types/brand';
-import { StorageUnitDTO } from '@/app/types/storage-unit';
+import { StorageUnitDTO, isActiveStorageUnit } from '@/app/types/storage-unit';
 import {
   AgeGroup,
   CareLabel,
@@ -165,7 +165,10 @@ export default function AddTriage({
   const itemTriageKeys = new Set(
     items.map(itemSlotKey).filter((key): key is string => key != null)
   );
-  const storageTriageKeys = new Set(validStorageUnits.map(unitSlotKey));
+  // Só unidades ativas cobrem um lote: o servidor recusa as inativas.
+  const storageTriageKeys = new Set(
+    validStorageUnits.filter(isActiveStorageUnit).map(unitSlotKey)
+  );
   const isCovered = (item: TriageListItem) => {
     const key = itemSlotKey(item);
     return key == null || storageTriageKeys.has(key);
